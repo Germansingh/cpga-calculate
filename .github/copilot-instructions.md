@@ -1,4 +1,0 @@
-- This repository contains a React + TypeScript + Tailwind CSS SGPA & CGPA calculator.
-- Use the existing `package.json` scripts to install, build, and preview the app.
-- The app state is persisted in Local Storage for subjects, semesters, theme, and grade settings.
-- The UI is responsive, supports light/dark mode, and includes CSV/PDF export features.
