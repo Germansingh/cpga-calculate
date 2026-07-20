@@ -37,10 +37,34 @@ const initialSemesters: SemesterData[] = [
   { id: crypto.randomUUID(), name: 'Semester 1', sgpa: 8.2, credits: 21 }
 ];
 
+const normalizeSubject = (subject: Partial<Subject> | undefined): Subject => ({
+  id: subject?.id ?? crypto.randomUUID(),
+  code: subject?.code ?? '',
+  name: subject?.name ?? '',
+  credits: typeof subject?.credits === 'number' && Number.isFinite(subject.credits) ? subject.credits : 3,
+  internal: typeof subject?.internal === 'number' && Number.isFinite(subject.internal) ? subject.internal : 0,
+  internalMax: typeof subject?.internalMax === 'number' && Number.isFinite(subject.internalMax) ? subject.internalMax : 50,
+  external: typeof subject?.external === 'number' && Number.isFinite(subject.external) ? subject.external : 0,
+  externalMax: typeof subject?.externalMax === 'number' && Number.isFinite(subject.externalMax) ? subject.externalMax : 50,
+  noExternal: typeof subject?.noExternal === 'boolean' ? subject.noExternal : false
+});
+
+const normalizeSubjects = (value: unknown): Subject[] => {
+  if (!Array.isArray(value)) return initialSubjects;
+  return value.map((subject) => normalizeSubject(subject as Partial<Subject>));
+};
+
 function App() {
   const [subjects, setSubjects] = useState<Subject[]>(() => {
     const saved = localStorage.getItem('sgpaSubjects');
-    return saved ? JSON.parse(saved) : initialSubjects;
+    if (!saved) return initialSubjects;
+
+    try {
+      const parsed = JSON.parse(saved);
+      return normalizeSubjects(parsed);
+    } catch {
+      return initialSubjects;
+    }
   });
   const [semesters, setSemesters] = useState<SemesterData[]>(() => {
     const saved = localStorage.getItem('cgpaSemesters');
@@ -80,7 +104,7 @@ function App() {
   };
 
   useEffect(() => {
-    localStorage.setItem('sgpaSubjects', JSON.stringify(subjects));
+    localStorage.setItem('sgpaSubjects', JSON.stringify(subjects.map((subject) => normalizeSubject(subject))));
   }, [subjects]);
 
   useEffect(() => {

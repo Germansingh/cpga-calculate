@@ -23,18 +23,28 @@ export const findGrade = (score: number, gradeScale: GradeScale) => {
 
 export const calculateSGPA = (subjects: Subject[], gradeScale: GradeScale, single = false) => {
   const subjectResults = subjects.map((subject) => {
-    const total = subject.noExternal ? subject.internal : subject.internal + subject.external;
-    const maxTotal = subject.noExternal ? subject.internalMax : subject.internalMax + subject.externalMax;
+    const normalizedSubject = {
+      ...subject,
+      credits: typeof subject.credits === 'number' && Number.isFinite(subject.credits) ? subject.credits : 0,
+      internal: typeof subject.internal === 'number' && Number.isFinite(subject.internal) ? subject.internal : 0,
+      internalMax: typeof subject.internalMax === 'number' && Number.isFinite(subject.internalMax) ? subject.internalMax : 50,
+      external: typeof subject.external === 'number' && Number.isFinite(subject.external) ? subject.external : 0,
+      externalMax: typeof subject.externalMax === 'number' && Number.isFinite(subject.externalMax) ? subject.externalMax : 50,
+      noExternal: typeof subject.noExternal === 'boolean' ? subject.noExternal : false
+    };
+
+    const total = normalizedSubject.noExternal ? normalizedSubject.internal : normalizedSubject.internal + normalizedSubject.external;
+    const maxTotal = normalizedSubject.noExternal ? normalizedSubject.internalMax : normalizedSubject.internalMax + normalizedSubject.externalMax;
     const percentage = maxTotal === 0 ? 0 : (total / maxTotal) * 100;
     
-    const internalPercentage = subject.internalMax === 0 ? 0 : (subject.internal / subject.internalMax) * 100;
-    const externalPercentage = subject.externalMax === 0 ? 0 : (subject.external / subject.externalMax) * 100;
+    const internalPercentage = normalizedSubject.internalMax === 0 ? 0 : (normalizedSubject.internal / normalizedSubject.internalMax) * 100;
+    const externalPercentage = normalizedSubject.externalMax === 0 ? 0 : (normalizedSubject.external / normalizedSubject.externalMax) * 100;
     
     const gradeInfo = findGrade(percentage, gradeScale);
     const gradePoint = gradeInfo.gradePoint;
     const points = subject.credits * gradePoint;
     return {
-      ...subject,
+      ...normalizedSubject,
       internalPercentage: Number(internalPercentage.toFixed(2)),
       externalPercentage: Number(externalPercentage.toFixed(2)),
       total,

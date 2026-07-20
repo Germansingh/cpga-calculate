@@ -16,12 +16,20 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
   return (
     <div className="space-y-6">
       {subjectResults.map((result, index) => {
-        const isNameEmpty = result.name.trim() === '';
-        const isCreditsInvalid = result.credits <= 0 || isNaN(result.credits);
-        const isInternalMaxInvalid = result.internalMax <= 0 || isNaN(result.internalMax);
-        const isInternalInvalid = result.internal < 0 || result.internal > result.internalMax || isNaN(result.internal);
-        const isExternalMaxInvalid = !result.noExternal && (result.externalMax <= 0 || isNaN(result.externalMax));
-        const isExternalInvalid = !result.noExternal && (result.external < 0 || result.external > result.externalMax || isNaN(result.external));
+        const safeName = typeof result.name === 'string' ? result.name : '';
+        const safeCredits = typeof result.credits === 'number' && Number.isFinite(result.credits) ? result.credits : 0;
+        const safeInternal = typeof result.internal === 'number' && Number.isFinite(result.internal) ? result.internal : 0;
+        const safeInternalMax = typeof result.internalMax === 'number' && Number.isFinite(result.internalMax) ? result.internalMax : 50;
+        const safeExternal = typeof result.external === 'number' && Number.isFinite(result.external) ? result.external : 0;
+        const safeExternalMax = typeof result.externalMax === 'number' && Number.isFinite(result.externalMax) ? result.externalMax : 50;
+        const safeNoExternal = typeof result.noExternal === 'boolean' ? result.noExternal : false;
+
+        const isNameEmpty = safeName.trim() === '';
+        const isCreditsInvalid = safeCredits <= 0 || isNaN(safeCredits);
+        const isInternalMaxInvalid = safeInternalMax <= 0 || isNaN(safeInternalMax);
+        const isInternalInvalid = safeInternal < 0 || safeInternal > safeInternalMax || isNaN(safeInternal);
+        const isExternalMaxInvalid = !safeNoExternal && (safeExternalMax <= 0 || isNaN(safeExternalMax));
+        const isExternalInvalid = !safeNoExternal && (safeExternal < 0 || safeExternal > safeExternalMax || isNaN(safeExternal));
 
         // Note: ts infers internalPercentage and externalPercentage from calculateSGPA.
         // If not available on the type, we cast to any.
@@ -46,7 +54,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
               <label className="space-y-2 text-slate-700 dark:text-slate-200 flex flex-col">
                 <span className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400">Subject Name</span>
                 <input
-                  value={result.name}
+                  value={safeName}
                   onChange={(event) => updateSubject(result.id, { name: event.target.value })}
                   placeholder="e.g. Physics"
                   className={`w-full rounded-3xl border ${isNameEmpty ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -59,7 +67,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                 <input
                   type="number"
                   step="any"
-                  value={result.credits.toString()}
+                  value={String(safeCredits)}
                   onChange={(event) => updateSubject(result.id, { credits: event.target.value === '' ? 0 : parseFloat(event.target.value) })}
                   placeholder="3"
                   className={`w-full rounded-3xl border ${isCreditsInvalid ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -72,7 +80,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                 <input
                   type="number"
                   step="any"
-                  value={result.internal.toString()}
+                  value={String(safeInternal)}
                   onChange={(event) => updateSubject(result.id, { internal: event.target.value === '' ? 0 : parseFloat(event.target.value) })}
                   placeholder="0"
                   className={`w-full rounded-3xl border ${isInternalInvalid ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -85,7 +93,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                 <input
                   type="number"
                   step="any"
-                  value={result.internalMax.toString()}
+                  value={String(safeInternalMax)}
                   onChange={(event) => updateSubject(result.id, { internalMax: event.target.value === '' ? 0 : parseFloat(event.target.value) })}
                   placeholder="50"
                   className={`w-full rounded-3xl border ${isInternalMaxInvalid ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -101,7 +109,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                   <input
                     type="radio"
                     name={`external-${result.id}`}
-                    checked={!result.noExternal}
+                    checked={!safeNoExternal}
                     onChange={() => updateSubject(result.id, { noExternal: false })}
                     className="w-4 h-4 text-emerald-400 bg-white dark:bg-slate-900 border-slate-600 focus:ring-emerald-400"
                   />
@@ -111,7 +119,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                   <input
                     type="radio"
                     name={`external-${result.id}`}
-                    checked={result.noExternal}
+                    checked={safeNoExternal}
                     onChange={() => updateSubject(result.id, { noExternal: true, external: 0 })}
                     className="w-4 h-4 text-emerald-400 bg-white dark:bg-slate-900 border-slate-600 focus:ring-emerald-400"
                   />
@@ -127,7 +135,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                   <input
                     type="number"
                     step="any"
-                    value={result.external.toString()}
+                    value={String(safeExternal)}
                     onChange={(event) => updateSubject(result.id, { external: event.target.value === '' ? 0 : parseFloat(event.target.value) })}
                     placeholder="0"
                     className={`w-full rounded-3xl border ${isExternalInvalid ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -140,7 +148,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                   <input
                     type="number"
                     step="any"
-                    value={result.externalMax.toString()}
+                    value={String(safeExternalMax)}
                     onChange={(event) => updateSubject(result.id, { externalMax: event.target.value === '' ? 0 : parseFloat(event.target.value) })}
                     placeholder="50"
                     className={`w-full rounded-3xl border ${isExternalMaxInvalid ? 'border-red-500/50' : 'border-slate-300 dark:border-slate-700'} bg-slate-50 dark:bg-slate-950/80 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white outline-none transition duration-150 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-200/20`}
@@ -161,7 +169,7 @@ export default function SubjectTable({ subjects, gradeScale, updateSubject, dele
                   <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Percentage</p>
                   <p className="text-2xl font-bold text-slate-900 dark:text-white">{result.percentage}%</p>
                   <div className="text-[10px] text-slate-500 mt-2 font-medium">
-                    Int: {internalPercent}% { !result.noExternal && `| Ext: ${externalPercent}%` }
+                    Int: {internalPercent}% { !safeNoExternal && `| Ext: ${externalPercent}%` }
                   </div>
                 </div>
                 <div>
